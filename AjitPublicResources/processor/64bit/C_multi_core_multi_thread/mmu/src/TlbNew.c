@@ -37,7 +37,7 @@ void writeTlbNewEntry(MmuState* ms,
 	  	tag = va_tag | (context << 20);
 		writeIntoSetAssociativeMemory(ms->tlb_3,
 							tag >> ms->tlb_3->log_number_of_sets,
-							pte, ms->tlb_3->set_index_mask & tag);
+							pte, ms->tlb_3->set_index_mask & tag, NULL, NULL, NULL);
 #ifdef MMU_DEBUG
 		fprintf(stderr,"Info: TlbNew: added entry (context=0x%x), tag=0x%x pte=0x%x to tlb_3\n", 
 					context, tag,pte);
@@ -49,7 +49,7 @@ void writeTlbNewEntry(MmuState* ms,
 		writeIntoSetAssociativeMemory(ms->tlb_2,
 						tag >> ms->tlb_2->log_number_of_sets,
 						pte, 
-						ms->tlb_2->set_index_mask & tag);
+						ms->tlb_2->set_index_mask & tag, NULL, NULL, NULL);
 #ifdef MMU_DEBUG
 		fprintf(stderr,"Info: TlbNew: added entry (context=0x%x), tag=0x%x pte=0x%x to tlb_2\n", 
 						context, tag,pte);
@@ -59,7 +59,7 @@ void writeTlbNewEntry(MmuState* ms,
 		tag = (va_tag >> 12) | (context << 8);
 		writeIntoSetAssociativeMemory(ms->tlb_1,
 						(tag >> ms->tlb_1->log_number_of_sets),
-						pte, ms->tlb_1->set_index_mask & tag);
+						pte, ms->tlb_1->set_index_mask & tag, NULL, NULL, NULL);
 #ifdef MMU_DEBUG
 		fprintf(stderr,"Info: TlbNew: added entry (context = 0x%x), tag=0x%x pte=0x%x to tlb_1\n", 
 						context, tag,pte);
@@ -71,7 +71,7 @@ void writeTlbNewEntry(MmuState* ms,
 		writeIntoSetAssociativeMemory(ms->tlb_0,
 						tag >> ms->tlb_0->log_number_of_sets,
 						pte, 
-						ms->tlb_0->set_index_mask & tag);
+						ms->tlb_0->set_index_mask & tag, NULL, NULL, NULL);
 #ifdef MMU_DEBUG
 		fprintf(stderr,"Info: TlbNew: added entry (context = 0x%x) tag=0x%x pte=0x%x to tlb_0\n", 
 						context, tag,pte);

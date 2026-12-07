@@ -138,20 +138,35 @@ int lookupSetAssociativeMemory(setAssociativeMemory* m, uint64_t lookup_tag, uin
 			0,0,0,
 			0,0,0,
 			1,lookup_tag, lookup_set_id,
-			&lv, lookup_data);
+			&lv, lookup_data, NULL, NULL, NULL);
 	return(lv);
 }
 
 void writeIntoSetAssociativeMemory(setAssociativeMemory* m, uint64_t write_tag, uint64_t write_data, 
-		uint16_t write_set_id)
+		uint16_t write_set_id,
+		uint8_t* evicted_flag,
+		uint64_t* evicted_tag,
+		uint64_t* evicted_data)
 {
 	uint8_t lv;
 	uint64_t ld;
+
+	if(evicted_flag != NULL)
+		*evicted_flag = 0;
+
+	if(evicted_tag != NULL)
+		*evicted_tag = 0;
+
+	if(evicted_data != NULL)
+		*evicted_data = 0;
+
+
 	operateOnSetAssociativeMemory(m,0,
 			0,0,1,
 			write_data,write_tag,write_set_id,
 			0,0,0,
-			&lv, &ld);
+			&lv, &ld,
+			evicted_flag,  evicted_tag, evicted_data);
 }
 void eraseFromSetAssociativeMemory(setAssociativeMemory* m, uint64_t write_tag, uint16_t write_set_id)
 {
@@ -161,7 +176,7 @@ void eraseFromSetAssociativeMemory(setAssociativeMemory* m, uint64_t write_tag, 
 			0,1,0,
 			0,write_tag,write_set_id,
 			0,0,0,
-			&lv, &ld);
+			&lv, &ld, NULL, NULL, NULL);
 }
 
 void clearSetAssociativeMemory(setAssociativeMemory* m)
@@ -172,7 +187,7 @@ void clearSetAssociativeMemory(setAssociativeMemory* m)
 			1,0,0,
 			0,0,0,
 			0,0,0,
-			&lv, &ld);
+			&lv, &ld, NULL, NULL, NULL);
 }
 
 
@@ -184,10 +199,16 @@ void operateOnSetAssociativeMemory(setAssociativeMemory* m,
 		uint64_t write_data,uint64_t write_tag, 
 		uint16_t write_set_id,
 		uint8_t lookup_flag, uint64_t lookup_tag, uint16_t lookup_set_id, 
-		uint8_t* lookup_valid, uint64_t* lookup_data)
+		uint8_t* lookup_valid, uint64_t* lookup_data,
+		uint8_t* evicted_flag,
+		uint64_t* evicted_tag,
+		uint64_t* evicted_data)
 {
 
 	pthread_mutex_lock (&(m->pm));
+
+	if(evicted_flag != NULL)
+		*evicted_flag = 0;
 
 	if(lookup_valid != NULL)
 		*lookup_valid = 0;
@@ -250,6 +271,7 @@ void operateOnSetAssociativeMemory(setAssociativeMemory* m,
 			}
 			else
 			{
+
 				m->valids[wi] = 1;
 				m->data[wi] = write_data;
 				m->tags[wi] = write_tag;
@@ -268,6 +290,18 @@ void operateOnSetAssociativeMemory(setAssociativeMemory* m,
 			int wi = (write_set_id * m->set_size) + ni;
 
 			assert(wi < m->mem_size);
+
+			if(m->valids[wi])
+			{
+				if(evicted_flag != NULL)
+					*evicted_flag = 1;
+
+				if(evicted_tag != NULL)
+					*evicted_tag = m->tags[wi];
+
+				if(evicted_data != NULL)
+					*evicted_data = m->data[wi];
+			}
 
 			m->valids[wi] = 1;
 			m->data[wi]   = write_data;
@@ -295,7 +329,8 @@ void setAssociativeMemoryCModel (
 		uint8_t clear_flag, uint8_t erase_flag,  uint8_t write_flag,
 		uint64_t write_data, uint64_t write_tag, uint16_t write_set_id,
 		uint8_t lookup_flag, uint64_t lookup_tag, uint16_t lookup_set_id,
-		uint8_t* lookup_valid, uint64_t* lookup_data)
+		uint8_t* lookup_valid, uint64_t* lookup_data,
+		uint8_t* evicted_flag,  uint64_t* evicted_tag, uint64_t* evicted_data)
 {
 	setAssociativeMemory* m = findOrAllocateSetAssociativeMemory(model_id,
 			twidth, data_width, log_mem_size,
@@ -305,7 +340,8 @@ void setAssociativeMemoryCModel (
 			clear_flag, erase_flag, write_flag,
 			write_data, write_tag, write_set_id,
 			lookup_flag, lookup_tag, lookup_set_id, 
-			lookup_valid, lookup_data);
+			lookup_valid, lookup_data,
+			evicted_flag,  evicted_tag, evicted_data);
 }
 
 void fullyAssociativeMemoryCModel (
@@ -314,7 +350,8 @@ void fullyAssociativeMemoryCModel (
 		uint8_t clear_flag, uint8_t erase_flag, uint8_t write_flag,
 		uint64_t write_data, uint64_t write_tag, 
 		uint8_t lookup_flag, uint64_t lookup_tag, 
-		uint8_t* lookup_valid, uint64_t* lookup_data)
+		uint8_t* lookup_valid, uint64_t* lookup_data,
+		uint8_t* evicted_flag,  uint64_t* evicted_tag, uint64_t* evicted_data)
 {
 	setAssociativeMemoryCModel (model_id, 
 			twidth, data_width, log_mem_size, log_mem_size, 
@@ -322,7 +359,8 @@ void fullyAssociativeMemoryCModel (
 			clear_flag, erase_flag, write_flag,
 			write_data, write_tag, 0,
 			lookup_flag, lookup_tag, 0,
-			lookup_valid, lookup_data);	
+			lookup_valid, lookup_data,
+			evicted_flag, evicted_tag, evicted_data);
 }
 
 

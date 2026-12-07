@@ -100,7 +100,8 @@ int updateAndLookupSnoopFilterCache (int core_id,
                                         write,
                                         1, physical_addr_of_line, 0,
 					lookup,  physical_addr_of_line, 0,
-					&lookup_valid, &lookup_data);
+					&lookup_valid, &lookup_data,
+					NULL, NULL, NULL);
 	int ret_val = lookup && lookup_valid;
 	return(ret_val);
 }

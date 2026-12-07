@@ -83,7 +83,8 @@ int lookupInstructionDataBuffer (InstructionDataBuffer* ib,
 					lookup_tag,
 					lookup_set_id, 
 					&hit,
-					ipair);
+					ipair,
+					NULL, NULL, NULL);
 
 	ib->number_of_requests_from_cpu++;
 	if(hit != 0)
@@ -113,7 +114,8 @@ int insertIntoInstructionDataBuffer (InstructionDataBuffer* ib, uint32_t va, uin
 					0,
 					0, 
 					NULL,
-					NULL);
+					NULL,
+					NULL, NULL, NULL);
 	int idx = searchForTag (ib->tlb, insert_set_id, insert_tag);
 	ib->acc[idx] = acc;
 
@@ -136,7 +138,8 @@ void clearInstructionDataBuffer (InstructionDataBuffer* ib)
 					0,
 					0, 
 					NULL,
-					NULL);
+					NULL,
+					NULL, NULL, NULL);
 	ib->number_of_flushes++;
 }
 
@@ -167,7 +170,7 @@ void invalidateDwordInInstructionDataBuffer(InstructionDataBuffer* db, uint32_t 
 					write_set_id,
 					0, // lookup
 					0, 0, // lookup-tag, lookup-set-id
-					&lv, &ld);
+					&lv, &ld, NULL, NULL, NULL);
 }
 
 

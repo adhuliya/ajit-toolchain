@@ -3,12 +3,15 @@
 #include <tlbs.h>
 
 #define MAXVAL 64
+
 int main(int argc, char* argv[])
 {
 	
 
 	fprintf(stderr,"Usage: %s [nseeds]\n", argv[0]);
 	int nseeds = 1;
+
+	int nevictions = 0;
 
 	if(argc > 1)
 		nseeds = atoi(argv[1]);
@@ -29,8 +32,16 @@ int main(int argc, char* argv[])
 		{
 			uint8_t lv = 0;
 			uint64_t ld  = 0;
+
+			// eviction..
+			uint8_t eflag = 0;
+			uint64_t etag = 0;
+			uint64_t edata = 0;
+
 			if(I&0x1)
-				writeIntoSetAssociativeMemory(m, I+seed, I, I&0x7);
+			{
+				writeIntoSetAssociativeMemory(m, I+seed, I, I&0x7, &eflag, &etag, &edata);
+			}
 			else
 			{
 				setAssociativeMemoryCModel(
@@ -39,12 +50,18 @@ int main(int argc, char* argv[])
 						0, 0, 1, 	     // clear, erase, write
 						I, I+seed, I & 0x7,  // write data, tag, set-id
 						0, 0, 0,	     // lookup-flag, tag, set-id
-						&lv, &ld);
+						&lv, &ld,
+						&eflag, &etag, &edata);
 				if(lv)
 				{
 					fprintf(stderr,"Error: received lookup_valid while writing (I=%d)\n", I);
 					err = 1;
 				}
+
+			}
+			if(eflag)
+			{
+				nevictions++;
 			}
 		}
 
@@ -63,7 +80,7 @@ int main(int argc, char* argv[])
 						0, 0, 0, 	// clear, erase, write
 						0, 0, 0, 	// write-data, tag, set-id
 						1, I+seed, I & 0x7,  // lookup-flag, tag, set-id
-						&lv, &ld);
+						&lv, &ld, NULL, NULL, NULL);
 
 			if(!lv)
 			{
@@ -90,7 +107,8 @@ int main(int argc, char* argv[])
 					0, 1, 0, // clear erase write
 					0, (I+seed),  I&0x7,  // write-data, tag, set-id
 					0, 0, 0, 	// lookup flag, tag, set-id
-					&lv, &ld);
+					&lv, &ld,
+					NULL, NULL, NULL);
 			if(lv)
 			{
 				fprintf(stderr,"Error: received valid lookup while erasing (I=%d)\n", I);
@@ -110,7 +128,7 @@ int main(int argc, char* argv[])
 					0, 0, 0, 	// clear, erase, write
 					0, 0, 0, 	// write-data, tag, set-id
 					1, I+seed, I & 0x7,  // lookup-flag, tag, set-id
-					&lv, &ld);
+					&lv, &ld, NULL, NULL, NULL);
 			if(lv)
 			{
 				fprintf(stderr,"Error: post erase received lookup valid while looking up (I=%d)\n", 
@@ -120,6 +138,8 @@ int main(int argc, char* argv[])
 		}
 
 	}
+	fprintf(stderr,"Info: number of evictions = %d\n", nevictions);
 
-	if(err) fprintf(stderr,"FAILURE\n"); else fprintf(stderr,"SUCCESS\n"); return(err); }
+	if(err) fprintf(stderr,"FAILURE\n"); else fprintf(stderr,"SUCCESS\n"); return(err); 
+}
 

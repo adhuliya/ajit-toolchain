@@ -202,6 +202,10 @@ uint32_t lookupAndUpdateRlut(Rlut* r, uint32_t pa_line_addr, uint32_t va_line_ad
 	uint8_t hit = 0;
 	uint64_t hit_va_64 = 0;
 
+
+	uint64_t evicted_tag, evicted_data;
+	uint8_t evicted_flag = 0;
+
 	operateOnSetAssociativeMemory (r->pa_tlb,
 					1, // ignore collisions.
 					0, // clear
@@ -214,7 +218,11 @@ uint32_t lookupAndUpdateRlut(Rlut* r, uint32_t pa_line_addr, uint32_t va_line_ad
 					pa_tag,
 					pa_set_id, 
 					&hit,
-					&hit_va_64);
+					&hit_va_64,
+					&evicted_flag,
+					&evicted_tag,
+					&evicted_data
+					);
 					
 	uint32_t hit_va = hit_va_64;
 
@@ -230,6 +238,16 @@ uint32_t lookupAndUpdateRlut(Rlut* r, uint32_t pa_line_addr, uint32_t va_line_ad
 						hit_va << 6);
 #endif
 	}
+	else if (evicted_flag)
+	{
+		uint32_t evicted_pa_line_addr = (evicted_tag << (LOG_BASE_PAGE_SIZE - LOG_CACHE_LINE_SIZE)) | pa_set_id;
+		ret_val = (1 << 31) | reconstructVaLineAddr(r, evicted_pa_line_addr, (uint32_t) evicted_data);
+
+#ifdef DEBUG
+		fprintf(stderr,"Info: rlut eviction for set=%d, tag=0x%x, data=0x%x\n", pa_set_id, evicted_tag, evicted_data);
+#endif
+	}
+
 
 	pthread_mutex_unlock(&(r->rlut_mutex));
 	return(ret_val);
@@ -258,7 +276,8 @@ uint32_t lookupRlut(Rlut* r, uint32_t pa_line_addr)
 					pa_tag,
 					pa_set_id, 
 					&hit,
-					&hit_va_64);
+					&hit_va_64,
+					NULL, NULL, NULL);
 					
 	uint32_t hit_va  = hit_va_64;
 	uint32_t ret_val = (hit ? ((hit << 31) | reconstructVaLineAddr(r, pa_line_addr, hit_va)) : 0);

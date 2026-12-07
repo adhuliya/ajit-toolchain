@@ -40,7 +40,8 @@ void setAssociativeMemoryCModel (uint8_t model_id,
 					uint8_t clear_flag, uint8_t erase_flag, uint8_t write_flag,
 					uint64_t write_data, uint64_t write_tag, uint16_t write_set_id,
 					uint8_t lookup_flag, uint64_t lookup_tag, uint16_t lookup_set_id,
-					uint8_t* lookup_valid, uint64_t* lookup_data);
+					uint8_t* lookup_valid, uint64_t* lookup_data,
+					uint8_t* evicted_flag,  uint64_t* evicted_tag, uint64_t* evicted_data);
 
 void fullyAssociativeMemoryCModel ( 	uint8_t model_id, 
 					uint8_t twidth, uint8_t data_width, uint8_t log_mem_size, 
@@ -48,13 +49,19 @@ void fullyAssociativeMemoryCModel ( 	uint8_t model_id,
 					uint8_t clear_flag,  uint8_t erase_flag, uint8_t write_flag,
 					uint64_t write_data, uint64_t write_tag, 
 					uint8_t lookup_flag, uint64_t lookup_tag, 
-					uint8_t* lookup_valid, uint64_t* lookup_data);
+					uint8_t* lookup_valid, uint64_t* lookup_data,
+					uint8_t* evicted_flag,  uint64_t* evicted_tag, uint64_t* evicted_data);
 
 
 void clearSetAssociativeMemory(setAssociativeMemory* m);
 void eraseFromSetAssociativeMemory(setAssociativeMemory* m, uint64_t write_tag, uint16_t write_set_id);
-void writeIntoSetAssociativeMemory(setAssociativeMemory* m, uint64_t write_tag, uint64_t write_data, 
-										uint16_t write_set_id);
+void writeIntoSetAssociativeMemory(setAssociativeMemory* m, 
+						uint64_t write_tag, 
+						uint64_t write_data, 
+						uint16_t write_set_id,
+						uint8_t* evicted_flag,
+						uint64_t* evicted_tag,
+						uint64_t* evicted_data);
 int lookupSetAssociativeMemory(setAssociativeMemory* m, uint64_t lookup_tag, uint16_t lookup_set_id,
 						uint64_t* lookup_data);
 
@@ -66,6 +73,10 @@ void operateOnSetAssociativeMemory(setAssociativeMemory* m,
 					uint64_t write_data,uint64_t write_tag, 
 					uint16_t write_set_id,
 					uint8_t lookup_flag, uint64_t lookup_tag, uint16_t lookup_set_id, 
-					uint8_t* lookup_valid, uint64_t* lookup_data);
+					uint8_t* lookup_valid, uint64_t* lookup_data,
+					uint8_t* evicted_flag, 
+						uint64_t* evicted_tag, uint64_t* evicted_data);
+
 int searchForTag(setAssociativeMemory* m, int set_id, uint64_t tag);
+
 #endif
